@@ -1,0 +1,80 @@
+# Runs the whole stack locally: app + MySQL + Prometheus + Grafana.
+#   docker compose up -d --build
+# App:        http://localhost:3000
+# Prometheus: http://localhost:9090
+# Grafana:    http://localhost:3001   (login: admin / the password below)
+#
+# The passwords below are local-only defaults. Set DB_PASSWORD, DB_ROOT_PASSWORD
+# and GRAFANA_ADMIN_PASSWORD in a .env file (see .env.example) to change them.
+services:
+  app:
+    build: .
+    image: incident-board:local
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      DB_HOST: mysql
+      DB_USER: ${DB_USER:-incident_app}
+      DB_PASSWORD: ${DB_PASSWORD:-local_dev_password}
+      DB_NAME: ${DB_NAME:-incident_board}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-local_root_password}
+      MYSQL_DATABASE: ${DB_NAME:-incident_board}
+      MYSQL_USER: ${DB_USER:-incident_app}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-local_dev_password}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana-oss:12.4.3
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./monitoring/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  prometheus_data:
+  grafana_data:

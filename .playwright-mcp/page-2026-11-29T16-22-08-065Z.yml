@@ -1,0 +1,109 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - heading "INCIDENT BOARD" [level=1] [ref=e4]
+    - button "+ NEW INCIDENT" [ref=e5] [cursor=pointer]
+  - region "Incident totals" [ref=e6]:
+    - generic [ref=e7]:
+      - generic [ref=e8]: OPEN
+      - generic [ref=e9]: "3"
+    - generic [ref=e10]:
+      - generic [ref=e11]: INVESTIGATING
+      - generic [ref=e12]: "2"
+    - generic [ref=e13]:
+      - generic [ref=e14]: CLOSED
+      - generic [ref=e15]: "3"
+  - region "Filters" [ref=e16]:
+    - group "Filter by severity" [ref=e17]:
+      - generic [ref=e18]: SEVERITY
+      - button "ALL" [pressed] [ref=e19] [cursor=pointer]
+      - button "HIGH" [ref=e20] [cursor=pointer]
+      - button "MEDIUM" [ref=e21] [cursor=pointer]
+      - button "LOW" [ref=e22] [cursor=pointer]
+    - group "Filter by status" [ref=e23]:
+      - generic [ref=e24]: STATUS
+      - button "ANY" [pressed] [ref=e25] [cursor=pointer]
+      - button "OPEN" [ref=e26] [cursor=pointer]
+      - button "INVESTIGATING" [ref=e27] [cursor=pointer]
+      - button "CLOSED" [ref=e28] [cursor=pointer]
+  - main [ref=e29]:
+    - generic [ref=e30]:
+      - article [ref=e31]:
+        - generic [ref=e32]:
+          - generic [ref=e33]: "#001"
+          - generic [ref=e34]: open
+        - heading "Suspicious login from unknown IP" [level=3] [ref=e35]
+        - paragraph [ref=e36]: Admin account signed in from a country the team has never worked from.
+        - paragraph [ref=e37]: 3 hr ago
+        - generic [ref=e38]:
+          - button "START INVESTIGATING" [ref=e39] [cursor=pointer]
+          - 'button "Delete incident 1: Suspicious login from unknown IP" [ref=e40] [cursor=pointer]': DELETE
+      - article [ref=e41]:
+        - generic [ref=e42]:
+          - generic [ref=e43]: "#003"
+          - generic [ref=e44]: open
+        - heading "Port scan detected on web server" [level=3] [ref=e45]
+        - paragraph [ref=e46]: Firewall logged sequential connection attempts on ports 1-1024 from one address.
+        - paragraph [ref=e47]: 9 hr ago
+        - generic [ref=e48]:
+          - button "START INVESTIGATING" [ref=e49] [cursor=pointer]
+          - 'button "Delete incident 3: Port scan detected on web server" [ref=e50] [cursor=pointer]': DELETE
+      - article [ref=e51]:
+        - generic [ref=e52]:
+          - generic [ref=e53]: "#002"
+          - generic [ref=e54]: investigating
+        - heading "Phishing email reported by finance" [level=3] [ref=e55]
+        - paragraph [ref=e56]: Finance received a fake invoice email asking for a bank detail change.
+        - paragraph [ref=e57]: 1 day ago
+        - generic [ref=e58]:
+          - button "CLOSE" [ref=e59] [cursor=pointer]
+          - 'button "Delete incident 2: Phishing email reported by finance" [ref=e60] [cursor=pointer]': DELETE
+      - article [ref=e61]:
+        - generic [ref=e62]:
+          - generic [ref=e63]: "#005"
+          - generic [ref=e64]: investigating
+        - heading "Laptop lost during travel" [level=3] [ref=e65]
+        - paragraph [ref=e66]: Employee reported a company laptop missing at the airport. Disk encryption was on.
+        - paragraph [ref=e67]: 2 days ago
+        - generic [ref=e68]:
+          - button "CLOSE" [ref=e69] [cursor=pointer]
+          - 'button "Delete incident 5: Laptop lost during travel" [ref=e70] [cursor=pointer]': DELETE
+      - article [ref=e71]:
+        - generic [ref=e72]:
+          - generic [ref=e73]: "#004"
+          - generic [ref=e74]: open
+        - heading "Outdated TLS version on staging" [level=3] [ref=e75]
+        - paragraph [ref=e76]: Staging load balancer still accepts TLS 1.0 connections.
+        - paragraph [ref=e77]: 3 days ago
+        - generic [ref=e78]:
+          - button "START INVESTIGATING" [ref=e79] [cursor=pointer]
+          - 'button "Delete incident 4: Outdated TLS version on staging" [ref=e80] [cursor=pointer]': DELETE
+      - article [ref=e81]:
+        - generic [ref=e82]:
+          - generic [ref=e83]: "#006"
+          - generic [ref=e84]: closed
+        - heading "Repeated failed SSH logins" [level=3] [ref=e85]
+        - paragraph [ref=e86]: More than 400 failed SSH attempts against the bastion host in one hour.
+        - paragraph [ref=e87]: 5 days ago
+        - generic [ref=e88]:
+          - generic [ref=e89]: RESOLVED
+          - 'button "Delete incident 6: Repeated failed SSH logins" [ref=e90] [cursor=pointer]': DELETE
+      - article [ref=e91]:
+        - generic [ref=e92]:
+          - generic [ref=e93]: "#007"
+          - generic [ref=e94]: closed
+        - heading "Malware alert on reception PC" [level=3] [ref=e95]
+        - paragraph [ref=e96]: Antivirus quarantined a macro-enabled document opened by the front desk.
+        - paragraph [ref=e97]: 8 days ago
+        - generic [ref=e98]:
+          - generic [ref=e99]: RESOLVED
+          - 'button "Delete incident 7: Malware alert on reception PC" [ref=e100] [cursor=pointer]': DELETE
+      - article [ref=e101]:
+        - generic [ref=e102]:
+          - generic [ref=e103]: "#008"
+          - generic [ref=e104]: closed
+        - heading "Shared password found in wiki" [level=3] [ref=e105]
+        - paragraph [ref=e106]: A shared service password was pasted into an internal wiki page.
+        - paragraph [ref=e107]: 12 days ago
+        - generic [ref=e108]:
+          - generic [ref=e109]: RESOLVED
+          - 'button "Delete incident 8: Shared password found in wiki" [ref=e110] [cursor=pointer]': DELETE

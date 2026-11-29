@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: incident-board
+    metrics_path: /metrics
+    scrape_interval: 5s
+    static_configs:
+      # "app" is the service name in both docker compose and Kubernetes.
+      - targets: ["app:3000"]
