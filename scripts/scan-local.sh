@@ -24,9 +24,9 @@ case "$(uname -s)" in
     ;;
 esac
 
-GITLEAKS_IMAGE="${GITLEAKS_IMAGE:-zricethezav/gitleaks:latest}"
-SEMGREP_IMAGE="${SEMGREP_IMAGE:-semgrep/semgrep:latest}"
-TRIVY_IMAGE="${TRIVY_IMAGE:-aquasec/trivy:latest}"
+GITLEAKS_IMAGE="${GITLEAKS_IMAGE:-zricethezav/gitleaks:v8.30.1}"
+SEMGREP_IMAGE="${SEMGREP_IMAGE:-semgrep/semgrep:1.187.0}"
+TRIVY_IMAGE="${TRIVY_IMAGE:-aquasec/trivy:0.76.2}"
 
 NAMES=()
 RESULTS=()
