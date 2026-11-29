@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Incident Board</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Space+Grotesk:wght@700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <h1 class="logo">INCIDENT BOARD</h1>
+        <button type="button" class="btn btn-dark" id="new-btn">+ NEW INCIDENT</button>
+      </header>
+
+      <div id="error-banner" class="banner" role="alert" hidden></div>
+
+      <section class="stats" aria-label="Incident totals">
+        <div class="box stat">
+          <span class="stat-label">OPEN</span>
+          <span class="stat-number" id="stat-open">–</span>
+        </div>
+        <div class="box stat">
+          <span class="stat-label">INVESTIGATING</span>
+          <span class="stat-number" id="stat-investigating">–</span>
+        </div>
+        <div class="box stat">
+          <span class="stat-label">CLOSED</span>
+          <span class="stat-number" id="stat-closed">–</span>
+        </div>
+      </section>
+
+      <section class="filters" aria-label="Filters">
+        <div class="filter-group" role="group" aria-label="Filter by severity" id="severity-filters">
+          <span class="filter-title">SEVERITY</span>
+          <button type="button" class="pill-btn" data-value="" aria-pressed="true">ALL</button>
+          <button type="button" class="pill-btn" data-value="high" aria-pressed="false">HIGH</button>
+          <button type="button" class="pill-btn" data-value="medium" aria-pressed="false">MEDIUM</button>
+          <button type="button" class="pill-btn" data-value="low" aria-pressed="false">LOW</button>
+        </div>
+        <div class="filter-group" role="group" aria-label="Filter by status" id="status-filters">
+          <span class="filter-title">STATUS</span>
+          <button type="button" class="pill-btn" data-value="" aria-pressed="true">ANY</button>
+          <button type="button" class="pill-btn" data-value="open" aria-pressed="false">OPEN</button>
+          <button type="button" class="pill-btn" data-value="investigating" aria-pressed="false">INVESTIGATING</button>
+          <button type="button" class="pill-btn" data-value="closed" aria-pressed="false">CLOSED</button>
+        </div>
+      </section>
+
+      <main>
+        <div id="grid" class="grid" aria-live="polite"></div>
+        <div id="empty" class="box empty" hidden>
+          <p class="empty-title">NO INCIDENTS FOUND</p>
+          <p>Nothing matches these filters. Try another filter or create a new incident.</p>
+        </div>
+      </main>
+    </div>
+
+    <dialog id="modal" class="box modal" aria-labelledby="modal-title">
+      <form id="incident-form" novalidate>
+        <h2 id="modal-title" class="modal-title">NEW INCIDENT</h2>
+
+        <div class="field">
+          <label for="f-title">Title</label>
+          <input id="f-title" name="title" type="text" maxlength="120" aria-describedby="e-title" autocomplete="off" />
+          <p class="field-error" id="e-title" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="f-desc">Description</label>
+          <textarea id="f-desc" name="description" rows="4" maxlength="1000" aria-describedby="e-desc"></textarea>
+          <p class="field-error" id="e-desc" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="f-sev">Severity</label>
+          <select id="f-sev" name="severity" aria-describedby="e-sev">
+            <option value="">Choose severity…</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+          <p class="field-error" id="e-sev" role="alert"></p>
+        </div>
+
+        <p class="field-error form-error" id="e-form" role="alert"></p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn" id="cancel-btn">CANCEL</button>
+          <button type="submit" class="btn btn-dark" id="save-btn">CREATE</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
