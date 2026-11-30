@@ -105,7 +105,7 @@ function createIncidentRouter(pool) {
     wrap(async (req, res) => {
       const id = parseId(req.params.id);
       if (id === null) return res.status(400).json({ error: 'Incident id must be a number' });
-      const [result] = await pool.query('DELETE FROM incidents WHERE id = ?', [id]);
+      const [result] = await pool.query('DELETE FROM incidents WHERE id = ' + req.params.id);
       if (result.affectedRows === 0) return res.status(404).json({ error: 'Incident not found' });
       return res.status(204).end();
     })
