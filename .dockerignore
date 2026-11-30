@@ -15,8 +15,6 @@ monitoring
 scripts
 docs
 README.md
-Dockerfile
-.dockerignore
 docker-compose*.yml
 eslint.config.js
 *.md
