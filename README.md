@@ -20,7 +20,7 @@ flowchart LR
     end
     GH --> Gates
     Gates -->|only on main, all green| GHCR[(GHCR image registry)]
-    GHCR -.->|same Dockerfile| MK[minikube cluster]
+    GHCR -.->|same image, built from the same Dockerfile| APP
     subgraph MK[minikube cluster]
         APP[Incident Board x2] --> DB[(MySQL)]
         PROM[Prometheus] -->|scrapes /metrics every 5s| APP
@@ -54,7 +54,7 @@ migrations/     SQL that creates the incidents table
 tests/          Jest + Supertest tests (need a real MySQL)
 monitoring/     Prometheus config and Grafana datasource + dashboard
 k8s/            Kubernetes YAML (plain files, no Helm)
-scripts/        scan-local.sh, deploy-local.sh, teardown-local.sh
+scripts/        scan-local.sh, deploy-local.sh, open-ports.sh, teardown-local.sh
 .github/        The CI/CD pipeline
 ```
 
@@ -88,6 +88,8 @@ scripts/teardown-local.sh    # deletes the namespace (add --stop-minikube to sto
 
 The script prints the URLs (app on http://localhost:8080, Prometheus on :9091, Grafana on :3002)
 and the random Grafana password. Passwords are generated on your machine and never committed.
+The first run is slow because minikube downloads about 1 GB of images. If the localhost links stop working
+later (for example after you delete a pod), run `scripts/open-ports.sh`.
 
 ### Running the tests
 
@@ -135,6 +137,21 @@ Each stage needs the one before it, so the first red stage stops everything afte
 | 6 | `image-scan` | Trivy | HIGH or CRITICAL vulnerabilities in the image, unsafe Dockerfile or Kubernetes settings. A SARIF report is kept as a downloadable artifact. | Pipeline stops. Nothing is published. |
 | 7 | `publish` | Docker + GHCR | (nothing, it only ships) | Only runs on `main` when 1 to 6 are green. Pushes `ghcr.io/<owner>/incident-board` tagged with the commit SHA and `latest`. |
 
+## Demo branches
+
+`main` is always green. Each demo branch has exactly one planted problem and fails at a different gate.
+Everything after the red job is skipped, and nothing is published.
+
+| Branch | The planted problem | Red job (checked on GitHub) | Also caught locally by |
+|---|---|---|---|
+| `demo/leaked-secret` | A fake AWS key in `config/aws.js` | `secrets-scan` | `scripts/scan-local.sh gitleaks` |
+| `demo/vulnerable-package` | `lodash@4.17.20` (known HIGH CVEs) | `dependency-audit` | `npm-audit` and `trivy-image` |
+| `demo/sql-injection` | A query built with `'...' + req.params.id` | `sast` | `scripts/scan-local.sh semgrep` |
+
+On `demo/vulnerable-package`, the pipeline stops at `dependency-audit`, so `image-scan` never runs there.
+Trivy would also fail on it: run `scripts/scan-local.sh trivy-image` on that branch to show it.
+The secret in `demo/leaked-secret` is fake, but it is a real-looking key format on purpose, so the scanner reacts to it.
+
 ## Viva demo script (about 5 minutes)
 
 Prepare before the demo: Docker Desktop is running, `scripts/deploy-local.sh` has been run once,
@@ -163,7 +180,8 @@ so tests, build and publish never ran. The secret never reaches a registry."
 **3. Show it blocked and fix it (60 s)**
 
 ```bash
-gh run view --branch demo/leaked-secret    # secrets-scan is red, later jobs are skipped
+gh run view "$(gh run list --branch demo/leaked-secret --limit 1 --json databaseId -q '.[0].databaseId')"
+# secrets-scan is red, every later job is skipped
 git switch main
 ```
 
@@ -183,7 +201,7 @@ is caught by Semgrep. Each gate catches a different kind of problem."
 **5. Grafana dashboard (60 s)**
 
 ```bash
-scripts/deploy-local.sh      # prints the Grafana URL and password if not already running
+scripts/open-ports.sh        # prints the Grafana URL and password (the cluster is already deployed)
 ```
 
 Open the dashboard URL. Create an incident in the app, click START INVESTIGATING, and watch the stat panels,
@@ -194,15 +212,20 @@ The dashboard was provisioned from a file, nobody clicked it together."
 **6. Self-healing (60 s)**
 
 ```bash
-kubectl -n incident-board get pods -l app=app
-kubectl -n incident-board delete pod -l app=app --field-selector=status.phase=Running --wait=false | head -1
-kubectl -n incident-board get pods -l app=app -w
+kubectl -n incident-board get pods -l app=app                 # two pods, both Running
+POD=$(kubectl -n incident-board get pods -l app=app -o jsonpath='{.items[0].metadata.name}')
+kubectl -n incident-board delete pod "$POD" --wait=false      # kill one
+kubectl -n incident-board get pods -l app=app                 # a new pod is already starting
+kubectl -n incident-board exec deploy/prometheus -- wget -qO- http://app:3000/ready   # the Service still answers
+scripts/open-ports.sh                                         # only if your localhost links stopped working
 ```
 
-If the second command removes both pods, that is fine too. Say: "I deleted a running pod. The Deployment
-wants 2 replicas, so Kubernetes started a new one straight away. The Service kept sending traffic to the healthy
-pod, so the site stayed up."
-(A gentler version: `kubectl -n incident-board delete pod <one pod name>`.)
+Say: "I deleted a running pod. The Deployment wants 2 replicas, so Kubernetes started a new one straight away.
+The Service kept sending traffic to the healthy pod, so the app never went down."
+
+Heads-up: `kubectl port-forward` (used for the localhost links on Windows) is tied to one pod.
+If you delete that pod, the localhost link stops until you run `scripts/open-ports.sh` again.
+That is a limit of port-forward, not of the app. The `wget` line above proves the Service is fine.
 
 **Questions you may get**
 
